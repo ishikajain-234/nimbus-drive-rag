@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nimbus Drive RAG — ChatGPT over Google Drive</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #12192e;
+      --panel-2: #18223d;
+      --border: #253257;
+      --text: #edf2ff;
+      --muted: #93a3c7;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172042 0%, var(--bg) 55%);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: rgba(18, 25, 46, 0.9);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: white;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .docs-link {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .docs-link:hover { border-color: var(--accent); background: #1e2a4d; }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: 0;
+    }
+
+    aside {
+      background: rgba(18, 25, 46, 0.72);
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="text"], input[type="number"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.08s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .sync-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .stat .val { font-size: 15px; font-weight: 700; color: var(--text); }
+    .stat .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+
+    .sync-details {
+      max-height: 140px;
+      overflow-y: auto;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .sync-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: rgba(11, 16, 32, 0.7);
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .badge.added, .badge.updated { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .badge.renamed { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+    .badge.skipped { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .badge.failed, .badge.deleted { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .sample-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11.5px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(99, 102, 241, 0.12);
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 480px;
+      color: var(--muted);
+    }
+
+    .empty-state h2 {
+      font-size: 22px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p { font-size: 14px; line-height: 1.55; }
+
+    .msg {
+      max-width: 780px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      line-height: 1.55;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.error {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+    }
+
+    .sources {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .source-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #c7d2fe;
+      font-weight: 500;
+    }
+
+    .meta-line {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    .composer {
+      padding: 16px 24px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(18, 25, 46, 0.85);
+      display: flex;
+      gap: 10px;
+    }
+
+    .composer input {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 14px;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">N</div>
+      <div>
+        <h1>Nimbus Drive RAG</h1>
+        <p>ChatGPT over Google Drive • FastAPI + SentenceTransformers + OpenSearch/FAISS + Gemini</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-pill" id="healthPill">
+        <span class="dot"></span>
+        <span id="healthText">Checking status...</span>
+      </div>
+      <a class="docs-link" href="/docs" target="_blank">Swagger API Docs ↗</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="card">
+        <h2>Google Drive Sync</h2>
+        <label class="field">
+          Folder ID (optional override)
+          <input type="text" id="folderIdInput" placeholder="Uses GDRIVE_FOLDER_ID from .env" />
+        </label>
+        <button class="btn btn-primary" id="syncBtn" onclick="syncDrive()">
+          Sync Google Drive
+        </button>
+        <div id="syncOutput" style="display:none;">
+          <div class="sync-grid" id="syncStats"></div>
+          <div class="sync-details" id="syncDetails"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Retrieval Filters</h2>
+        <label class="checkbox-row">
+          <input type="checkbox" id="excludeArchive" checked />
+          Exclude <code>Archive</code> folder
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="excludeRestricted" checked />
+          Exclude <code>Restricted</code> folder
+        </label>
+        <label class="field">
+          Only search folder (optional)
+          <input type="text" id="onlyFolderInput" placeholder="e.g. Policies, HR, SOPs" />
+        </label>
+        <label class="field">
+          Top-K chunks
+          <input type="number" id="topKInput" value="5" min="1" max="20" />
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>Sample Questions</h2>
+        <div class="sample-list">
+          <button class="chip" onclick="useSample(this.textContent)">What is our refund policy?</button>
+          <button class="chip" onclick="useSample(this.textContent)">What are our company policies on compliance?</button>
+          <button class="chip" onclick="useSample(this.textContent)">How many earned leaves does an intern get?</button>
+          <button class="chip" onclick="useSample(this.textContent)">What is the hotel limit for grade G7 in a Tier 2 city?</button>
+          <button class="chip" onclick="useSample(this.textContent)">What should I do if I lose my laptop?</button>
+          <button class="chip" onclick="useSample(this.textContent)">What does SOP-SEC-014 cover?</button>
+          <button class="chip" onclick="useSample(this.textContent)">What is our stock option policy?</button>
+          <button class="chip" onclick="useSample(this.textContent)">What is the CEO's salary?</button>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="messages" id="messages">
+        <div class="empty-state" id="emptyState">
+          <h2>Ask your Google Drive anything</h2>
+          <p>
+            Click <strong>Sync Google Drive</strong> on the left to index your documents,
+            then ask any question below. Answers are grounded strictly in your Drive files with source citations.
+          </p>
+        </div>
+      </div>
+
+      <form class="composer" onsubmit="handleAsk(event)">
+        <input
+          type="text"
+          id="queryInput"
+          placeholder="Ask a question about your synced Drive documents..."
+          autocomplete="off"
+          required
+        />
+        <button class="btn btn-primary" type="submit" id="askBtn">Ask</button>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    const messagesEl = document.getElementById("messages");
+    const emptyStateEl = document.getElementById("emptyState");
+    const queryInput = document.getElementById("queryInput");
+    const askBtn = document.getElementById("askBtn");
+    const syncBtn = document.getElementById("syncBtn");
+
+    async function refreshHealth() {
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        document.getElementById("healthText").textContent =
+          `${data.vector_store.toUpperCase()} • ${data.indexed_chunks} chunks indexed`;
+      } catch {
+        document.getElementById("healthText").textContent = "Server offline";
+      }
+    }
+
+    function useSample(text) {
+      queryInput.value = text;
+      queryInput.focus();
+    }
+
+    function appendMessage(role, text, meta = null, isError = false) {
+      if (emptyStateEl) emptyStateEl.style.display = "none";
+      const div = document.createElement("div");
+      div.className = `msg ${role}` + (isError ? " error" : "");
+      div.textContent = text;
+
+      if (meta && role === "assistant") {
+        const sourcesDiv = document.createElement("div");
+        sourcesDiv.className = "sources";
+        if (meta.sources && meta.sources.length) {
+          meta.sources.forEach((src) => {
+            const tag = document.createElement("span");
+            tag.className = "source-tag";
+            tag.textContent = src;
+            sourcesDiv.appendChild(tag);
+          });
+        } else {
+          const tag = document.createElement("span");
+          tag.className = "source-tag";
+          tag.textContent = "No matching sources";
+          sourcesDiv.appendChild(tag);
+        }
+        const info = document.createElement("span");
+        info.className = "meta-line";
+        info.textContent = `${meta.retrieved_chunks} chunks` + (meta.cached ? " • Cached" : "");
+        sourcesDiv.appendChild(info);
+        div.appendChild(sourcesDiv);
+      }
+
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
+    }
+
+    async function syncDrive() {
+      syncBtn.disabled = true;
+      syncBtn.textContent = "Syncing Drive...";
+      const folderId = document.getElementById("folderIdInput").value.trim() || null;
+
+      try {
+        const res = await fetch("/sync-drive", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ folder_id: folderId }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Sync failed");
+
+        document.getElementById("syncOutput").style.display = "block";
+        document.getElementById("syncStats").innerHTML = `
+          <div class="stat"><div class="val">${data.added}</div><div class="lbl">Added</div></div>
+          <div class="stat"><div class="val">${data.updated}</div><div class="lbl">Updated</div></div>
+          <div class="stat"><div class="val">${data.renamed}</div><div class="lbl">Renamed</div></div>
+          <div class="stat"><div class="val">${data.deleted}</div><div class="lbl">Deleted</div></div>
+          <div class="stat"><div class="val">${data.skipped}</div><div class="lbl">Skipped</div></div>
+          <div class="stat"><div class="val">${data.total_chunks}</div><div class="lbl">Chunks</div></div>
+        `;
+
+        const detailsEl = document.getElementById("syncDetails");
+        detailsEl.innerHTML = "";
+        (data.details || []).forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "sync-item";
+          row.title = item.reason || "";
+          row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.file}</span><span class="badge ${item.action}">${item.action}</span>`;
+          detailsEl.appendChild(row);
+        });
+
+        await refreshHealth();
+      } catch (err) {
+        appendMessage("assistant", `Sync error: ${err.message}`, null, true);
+      } finally {
+        syncBtn.disabled = false;
+        syncBtn.textContent = "Sync Google Drive";
+      }
+    }
+
+    async function handleAsk(event) {
+      event.preventDefault();
+      const query = queryInput.value.trim();
+      if (!query) return;
+
+      appendMessage("user", query);
+      queryInput.value = "";
+      askBtn.disabled = true;
+      const thinkingEl = appendMessage("assistant", "Searching synced documents...");
+
+      const excludeFolders = [];
+      if (document.getElementById("excludeArchive").checked) excludeFolders.push("Archive");
+      if (document.getElementById("excludeRestricted").checked) excludeFolders.push("Restricted");
+
+      const onlyFolder = document.getElementById("onlyFolderInput").value.trim() || null;
+      const topK = parseInt(document.getElementById("topKInput").value, 10) || 5;
+
+      try {
+        const res = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query,
+            top_k: topK,
+            folder: onlyFolder,
+            exclude_folders: excludeFolders.length ? excludeFolders : null,
+          }),
+        });
+        const data = await res.json();
+        thinkingEl.remove();
+        if (!res.ok) throw new Error(data.detail || "Query failed");
+        appendMessage("assistant", data.answer, data);
+      } catch (err) {
+        thinkingEl.remove();
+        appendMessage("assistant", `Error: ${err.message}`, null, true);
+      } finally {
+        askBtn.disabled = false;
+        queryInput.focus();
+      }
+    }
+
+    refreshHealth();
+  </script>
+</body>
+</html>

@@ -11,9 +11,21 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    # LLM Provider ("gemini" or "openai")
+    llm_provider: str = "gemini"
+
     # Gemini LLM
     gemini_api_key: str = ""
     gemini_model: str = "gemini-4-hydrogen"
+
+    # Optional OpenAI-compatible LLM
+    openai_api_key: str = ""
+    openai_base_url: str = "https://api.openai.com/v1"
+    openai_model: str = "gpt-4o-mini"
+
+    # Data Source ("gdrive" or "local")
+    data_source: str = "gdrive"
+    local_data_dir: str = "sample_data/nimbus_sample_data/drive_upload"
 
     # Google Drive
     gdrive_auth_mode: str = "service_account"  # "service_account" or "oauth"
@@ -25,20 +37,28 @@ class Settings(BaseSettings):
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_batch_size: int = 32
 
-    # Vector Store
+    # Vector Store & Hybrid Search
     vector_store_backend: str = "auto"  # "auto", "opensearch", or "faiss"
     opensearch_url: str = "http://localhost:9200"
     opensearch_index: str = "nimbus_chunks"
     faiss_index_dir: str = "data/faiss_index"
+    hybrid_search: bool = True
+    rrf_k: int = 60
+
+    # Document Processing & Retrieval
+    enable_ocr: bool = True
+    chunk_size: int = 700
+    chunk_overlap: int = 120
+    top_k: int = 5
+
+    # Async Pipeline & Caching
+    sync_concurrency: int = 4
+    cache_max_size: int = 256
+    cache_ttl_seconds: int = 300
 
     # Storage & Sync State
     data_dir: str = "data"
     sync_db_path: str = "data/sync_state.db"
-
-    # Chunking & Retrieval
-    chunk_size: int = 600
-    chunk_overlap: int = 100
-    top_k: int = 5
 
     def ensure_dirs(self) -> None:
         """Create required local data directories if they do not exist."""

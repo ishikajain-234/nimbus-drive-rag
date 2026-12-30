@@ -41,11 +41,7 @@
       backdrop-filter: blur(10px);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .logo {
       width: 36px;
@@ -63,11 +59,7 @@
     .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
     .brand p { font-size: 12px; color: var(--muted); }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .header-right { display: flex; align-items: center; gap: 10px; }
 
     .status-pill {
       display: flex;
@@ -106,7 +98,7 @@
     .layout {
       flex: 1;
       display: grid;
-      grid-template-columns: 320px 1fr;
+      grid-template-columns: 330px 1fr;
       min-height: 0;
     }
 
@@ -117,7 +109,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .card {
@@ -131,7 +123,7 @@
     }
 
     .card h2 {
-      font-size: 12px;
+      font-size: 11.5px;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
@@ -155,9 +147,9 @@
       outline: none;
     }
 
-    input[type="text"]:focus, input[type="number"]:focus {
-      border-color: var(--accent);
-    }
+    input[type="text"]:focus, input[type="number"]:focus { border-color: var(--accent); }
+
+    .btn-row { display: flex; gap: 8px; }
 
     .btn {
       border: none;
@@ -169,17 +161,22 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      transition: background 0.15s, transform 0.08s;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: white;
-    }
-
+    .btn-primary { background: var(--accent); color: white; flex: 1; }
     .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      padding: 8px 10px;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--text); }
 
     .sync-grid {
       display: grid;
@@ -200,7 +197,7 @@
     .stat .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
 
     .sync-details {
-      max-height: 140px;
+      max-height: 130px;
       overflow-y: auto;
       font-size: 11px;
       color: var(--muted);
@@ -236,16 +233,12 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text);
       cursor: pointer;
     }
 
-    .sample-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .sample-list { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .chip {
       background: var(--bg);
@@ -265,11 +258,7 @@
       background: rgba(99, 102, 241, 0.12);
     }
 
-    main {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
+    main { display: flex; flex-direction: column; min-height: 0; }
 
     .messages {
       flex: 1;
@@ -280,19 +269,8 @@
       gap: 16px;
     }
 
-    .empty-state {
-      margin: auto;
-      text-align: center;
-      max-width: 480px;
-      color: var(--muted);
-    }
-
-    .empty-state h2 {
-      font-size: 22px;
-      color: var(--text);
-      margin-bottom: 8px;
-    }
-
+    .empty-state { margin: auto; text-align: center; max-width: 480px; color: var(--muted); }
+    .empty-state h2 { font-size: 22px; color: var(--text); margin-bottom: 8px; }
     .empty-state p { font-size: 14px; line-height: 1.55; }
 
     .msg {
@@ -345,11 +323,7 @@
       font-weight: 500;
     }
 
-    .meta-line {
-      font-size: 11px;
-      color: var(--muted);
-      margin-left: auto;
-    }
+    .meta-line { font-size: 11px; color: var(--muted); margin-left: auto; }
 
     .composer {
       padding: 16px 24px 20px;
@@ -359,12 +333,7 @@
       gap: 10px;
     }
 
-    .composer input {
-      flex: 1;
-      padding: 12px 14px;
-      font-size: 14px;
-      border-radius: 10px;
-    }
+    .composer input { flex: 1; padding: 12px 14px; font-size: 14px; border-radius: 10px; }
 
     @media (max-width: 860px) {
       .layout { grid-template-columns: 1fr; }
@@ -378,7 +347,7 @@
       <div class="logo">N</div>
       <div>
         <h1>Nimbus Drive RAG</h1>
-        <p>ChatGPT over Google Drive • FastAPI + SentenceTransformers + OpenSearch/FAISS + Gemini</p>
+        <p>ChatGPT over Google Drive • Async FastAPI + Hybrid Search (k-NN + BM25) + Gemini</p>
       </div>
     </div>
     <div class="header-right">
@@ -398,9 +367,15 @@
           Folder ID (optional override)
           <input type="text" id="folderIdInput" placeholder="Uses GDRIVE_FOLDER_ID from .env" />
         </label>
-        <button class="btn btn-primary" id="syncBtn" onclick="syncDrive()">
-          Sync Google Drive
-        </button>
+        <label class="checkbox-row">
+          <input type="checkbox" id="bgSyncCheckbox" />
+          Run as async background job
+        </label>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="syncBtn" onclick="syncDrive()">
+            Sync Google Drive
+          </button>
+        </div>
         <div id="syncOutput" style="display:none;">
           <div class="sync-grid" id="syncStats"></div>
           <div class="sync-details" id="syncDetails"></div>
@@ -408,7 +383,11 @@
       </div>
 
       <div class="card">
-        <h2>Retrieval Filters</h2>
+        <h2>Retrieval &amp; Metadata Filters</h2>
+        <label class="checkbox-row">
+          <input type="checkbox" id="hybridToggle" checked />
+          Hybrid Search (Dense + BM25 RRF)
+        </label>
         <label class="checkbox-row">
           <input type="checkbox" id="excludeArchive" checked />
           Exclude <code>Archive</code> folder
@@ -422,9 +401,14 @@
           <input type="text" id="onlyFolderInput" placeholder="e.g. Policies, HR, SOPs" />
         </label>
         <label class="field">
+          Only search filename (optional)
+          <input type="text" id="onlyFileInput" placeholder="e.g. Refund_Policy.pdf" />
+        </label>
+        <label class="field">
           Top-K chunks
           <input type="number" id="topKInput" value="5" min="1" max="20" />
         </label>
+        <button class="btn btn-secondary" onclick="clearCache()">Clear Query Cache</button>
       </div>
 
       <div class="card">
@@ -436,6 +420,8 @@
           <button class="chip" onclick="useSample(this.textContent)">What is the hotel limit for grade G7 in a Tier 2 city?</button>
           <button class="chip" onclick="useSample(this.textContent)">What should I do if I lose my laptop?</button>
           <button class="chip" onclick="useSample(this.textContent)">What does SOP-SEC-014 cover?</button>
+          <button class="chip" onclick="useSample(this.textContent)">What is the annual learning budget?</button>
+          <button class="chip" onclick="useSample(this.textContent)">When are supplier deliveries?</button>
           <button class="chip" onclick="useSample(this.textContent)">What is our stock option policy?</button>
           <button class="chip" onclick="useSample(this.textContent)">What is the CEO's salary?</button>
         </div>
@@ -477,8 +463,9 @@
       try {
         const res = await fetch("/health");
         const data = await res.json();
+        const cacheHits = data.cache ? data.cache.hits : 0;
         document.getElementById("healthText").textContent =
-          `${data.vector_store.toUpperCase()} • ${data.indexed_chunks} chunks indexed`;
+          `${data.vector_store.toUpperCase()} • ${data.synced_documents} docs • ${data.indexed_chunks} chunks • ${cacheHits} cache hits`;
       } catch {
         document.getElementById("healthText").textContent = "Server offline";
       }
@@ -513,7 +500,8 @@
         }
         const info = document.createElement("span");
         info.className = "meta-line";
-        info.textContent = `${meta.retrieved_chunks} chunks` + (meta.cached ? " • Cached" : "");
+        const ms = typeof meta.latency_ms === "number" ? ` • ${meta.latency_ms.toFixed(0)}ms` : "";
+        info.textContent = `${meta.retrieved_chunks} chunks${ms}` + (meta.cached ? " • Cached" : "");
         sourcesDiv.appendChild(info);
         div.appendChild(sourcesDiv);
       }
@@ -523,40 +511,63 @@
       return div;
     }
 
+    function renderSyncReport(data) {
+      document.getElementById("syncOutput").style.display = "block";
+      document.getElementById("syncStats").innerHTML = `
+        <div class="stat"><div class="val">${data.added}</div><div class="lbl">Added</div></div>
+        <div class="stat"><div class="val">${data.updated}</div><div class="lbl">Updated</div></div>
+        <div class="stat"><div class="val">${data.renamed}</div><div class="lbl">Renamed</div></div>
+        <div class="stat"><div class="val">${data.deleted}</div><div class="lbl">Deleted</div></div>
+        <div class="stat"><div class="val">${data.skipped}</div><div class="lbl">Skipped</div></div>
+        <div class="stat"><div class="val">${data.total_chunks}</div><div class="lbl">Chunks</div></div>
+      `;
+
+      const detailsEl = document.getElementById("syncDetails");
+      detailsEl.innerHTML = "";
+      (data.details || []).forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "sync-item";
+        row.title = item.reason || "";
+        row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.file}</span><span class="badge ${item.action}">${item.action}</span>`;
+        detailsEl.appendChild(row);
+      });
+    }
+
+    async function pollSyncJob(jobId) {
+      while (true) {
+        await new Promise((r) => setTimeout(r, 500));
+        const res = await fetch(`/sync-jobs/${jobId}`);
+        const job = await res.json();
+        if (job.status === "completed" && job.report) {
+          renderSyncReport(job.report);
+          return;
+        }
+        if (job.status === "failed") {
+          throw new Error(job.error || "Background sync job failed");
+        }
+      }
+    }
+
     async function syncDrive() {
       syncBtn.disabled = true;
-      syncBtn.textContent = "Syncing Drive...";
+      const runInBg = document.getElementById("bgSyncCheckbox").checked;
+      syncBtn.textContent = runInBg ? "Running Job..." : "Syncing Drive...";
       const folderId = document.getElementById("folderIdInput").value.trim() || null;
 
       try {
         const res = await fetch("/sync-drive", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ folder_id: folderId }),
+          body: JSON.stringify({ folder_id: folderId, background: runInBg }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Sync failed");
 
-        document.getElementById("syncOutput").style.display = "block";
-        document.getElementById("syncStats").innerHTML = `
-          <div class="stat"><div class="val">${data.added}</div><div class="lbl">Added</div></div>
-          <div class="stat"><div class="val">${data.updated}</div><div class="lbl">Updated</div></div>
-          <div class="stat"><div class="val">${data.renamed}</div><div class="lbl">Renamed</div></div>
-          <div class="stat"><div class="val">${data.deleted}</div><div class="lbl">Deleted</div></div>
-          <div class="stat"><div class="val">${data.skipped}</div><div class="lbl">Skipped</div></div>
-          <div class="stat"><div class="val">${data.total_chunks}</div><div class="lbl">Chunks</div></div>
-        `;
-
-        const detailsEl = document.getElementById("syncDetails");
-        detailsEl.innerHTML = "";
-        (data.details || []).forEach((item) => {
-          const row = document.createElement("div");
-          row.className = "sync-item";
-          row.title = item.reason || "";
-          row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.file}</span><span class="badge ${item.action}">${item.action}</span>`;
-          detailsEl.appendChild(row);
-        });
-
+        if (res.status === 202 && data.job_id) {
+          await pollSyncJob(data.job_id);
+        } else {
+          renderSyncReport(data);
+        }
         await refreshHealth();
       } catch (err) {
         appendMessage("assistant", `Sync error: ${err.message}`, null, true);
@@ -564,6 +575,11 @@
         syncBtn.disabled = false;
         syncBtn.textContent = "Sync Google Drive";
       }
+    }
+
+    async function clearCache() {
+      await fetch("/cache", { method: "DELETE" });
+      await refreshHealth();
     }
 
     async function handleAsk(event) {
@@ -581,6 +597,8 @@
       if (document.getElementById("excludeRestricted").checked) excludeFolders.push("Restricted");
 
       const onlyFolder = document.getElementById("onlyFolderInput").value.trim() || null;
+      const onlyFile = document.getElementById("onlyFileInput").value.trim() || null;
+      const hybrid = document.getElementById("hybridToggle").checked;
       const topK = parseInt(document.getElementById("topKInput").value, 10) || 5;
 
       try {
@@ -591,13 +609,16 @@
             query,
             top_k: topK,
             folder: onlyFolder,
+            file_name: onlyFile,
             exclude_folders: excludeFolders.length ? excludeFolders : null,
+            hybrid,
           }),
         });
         const data = await res.json();
         thinkingEl.remove();
         if (!res.ok) throw new Error(data.detail || "Query failed");
         appendMessage("assistant", data.answer, data);
+        await refreshHealth();
       } catch (err) {
         thinkingEl.remove();
         appendMessage("assistant", `Error: ${err.message}`, null, true);

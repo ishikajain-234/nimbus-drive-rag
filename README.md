@@ -4,6 +4,24 @@ An asynchronous, production-ready Retrieval-Augmented Generation (RAG) platform 
 
 ---
 
+## Demo Video (Silent Walkthrough — 1m 28s)
+
+> **[Watch / Download Demo Video (`demo_video.mp4`)](https://github.com/ishikajain-234/nimbus-drive-rag/blob/main/demo_video.mp4)** &nbsp;|&nbsp; **[Direct MP4 Stream (Release v1.0.0)](https://github.com/ishikajain-234/nimbus-drive-rag/releases/download/v1.0.0/demo_video.mp4)**
+
+[![Nimbus Drive RAG Silent Demo Preview](docs/demo_preview.png)](https://github.com/ishikajain-234/nimbus-drive-rag/releases/download/v1.0.0/demo_video.mp4)
+
+**Walkthrough Chapters:**
+- `0:00` — Overview & Async Hybrid RAG Architecture
+- `0:08` — Initial Drive Sync & Resilient Edge-Case Parsing (`11 added`, `4 skipped`, `1 corrupt failed`, `94 chunks`)
+- `0:20` — Grounded Q&A & Prompt-Injection Defense (`Refund_Policy.pdf` v2.0; defeats 365-day injection in `Supplier_Email.txt`)
+- `0:28` — Table-Header Chunking & Hybrid Search (`G7, Tier 2` = `6400 INR`) + Needle-in-a-Haystack (`INR 25,000`)
+- `0:40` — Metadata Filtering (`Restricted` folder blocked) & Out-of-Corpus Hallucination Guard (`sources: []`)
+- `0:52` — Sub-Millisecond LRU + TTL Query Cache (`0ms • Cached`)
+- `1:00` — Async Background Incremental Sync (`202 Accepted` job, `1 updated` v2→v3, `1 deleted`, cache invalidated)
+- `1:12` — Interactive Swagger / OpenAPI Documentation (`/docs`)
+
+---
+
 ## Architecture
 
 ```mermaid
